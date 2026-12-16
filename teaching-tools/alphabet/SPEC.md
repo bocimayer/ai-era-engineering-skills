@@ -43,10 +43,10 @@ are 2-letter words. This is how Hungarian children count letters.
 
 | Level | Words used     | Stages (words per round) | Mistakes marked? |
 |-------|----------------|--------------------------|------------------|
-| 1     | 2-letter words | 3 → 5 → 7 → 9 → 10       | yes              |
-| 2     | 3-letter words | 3 → 5 → 7 → 9 → 10       | yes              |
-| 3     | 4-letter words | 3 → 5 → 7 → 9 → 10       | yes              |
-| 4     | 5-letter words | 3 → 5 → 7 → 9 → 10       | **no**           |
+| 1     | 2-letter words | 3 → 5 → 7 → 9 → 11       | yes              |
+| 2     | 3-letter words | 3 → 5 → 7 → 9 → 11       | yes              |
+| 3     | 4-letter words | 3 → 5 → 7 → 9 → 11       | yes              |
+| 4     | 5-letter words | 3 → 5 → 7 → 9 → 11       | **no**           |
 
 20 stages in total. The game starts at level 1 with 3 words.
 
@@ -54,8 +54,11 @@ are 2-letter words. This is how Hungarian children count letters.
 
 1. The child gets N shuffled words (never already in order).
 2. They drag the words into alphabetical order (or use ▲/▼ buttons), then press **Kész!** (Done).
+   Word cards are not full width: on a phone the free strip beside them is for
+   scrolling the page (e.g. down to the Done button); dragging a card near the
+   top/bottom edge of the screen scrolls too.
 3. **Correct on the first try** → star ⭐, move to the next stage
-   (e.g. 3 → 5 words; after 10 words → next level with 3 words).
+   (e.g. 3 → 5 words; after 11 words → next level with 3 words).
 4. **Wrong** →
    * **Levels 1–3:** the words that are in the wrong *order* are coloured.
      It is about **order, not position**: if one word is misplaced, everything
@@ -68,12 +71,12 @@ are 2-letter words. This is how Hungarian children count letters.
    * Once fixed, the **same stage is played again** with new words (e.g. a
      mistake on 7 four-letter words → fix it → another 7 four-letter words;
      if that one is right first time → 9 four-letter words).
-5. After the last stage (10 five-letter words) there is a finale screen;
-   the child can keep playing 10-word rounds.
+5. After the last stage (11 five-letter words) there is a finale screen;
+   the child can keep playing 11-word rounds.
 
 ## Progress
 
-* Shown at the top: the 4 levels with their 5 stages (3, 5, 7, 9, 10); done
+* Shown at the top: the 4 levels with their 5 stages (3, 5, 7, 9, 11); done
   stages are gold, the current one blue. Stars count perfect rounds.
 * Saved in the browser (localStorage), so closing the page keeps progress.
   "Újrakezdés" restarts from the beginning.

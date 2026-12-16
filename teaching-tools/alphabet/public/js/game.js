@@ -2,7 +2,7 @@
  * Game rules (no DOM): progression, round generation, checking an answer.
  *
  * Levels: 1 = 2-letter words, 2 = 3-letter, 3 = 4-letter, 4 = 5-letter.
- * Each level has stages with 3, 5, 7, 9 and 10 words: 20 stages in total.
+ * Each level has stages with 3, 5, 7, 9 and 11 words: 20 stages in total.
  * A round solved with no mistake moves to the next stage. A round with a
  * mistake must still be fixed, then the same stage is played again with
  * new words. Levels 1–3 mark the misplaced words; level 4 does not.
@@ -19,7 +19,7 @@
     { level: 3, wordLength: 4, markMistakes: true },
     { level: 4, wordLength: 5, markMistakes: false }
   ];
-  var COUNTS = [3, 5, 7, 9, 10];
+  var COUNTS = [3, 5, 7, 9, 11];
   var TOTAL_STAGES = LEVELS.length * COUNTS.length;
 
   function stageInfo(stage) {

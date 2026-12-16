@@ -5,7 +5,7 @@ const G = require('../public/js/game.js');
 assert.strictEqual(G.TOTAL_STAGES, 20);
 assert.deepStrictEqual([0, 1, 4, 5, 9, 10, 15, 19].map(s => {
   const i = G.stageInfo(s); return [i.wordLength, i.count, i.markMistakes];
-}), [[2,3,true],[2,5,true],[2,10,true],[3,3,true],[3,10,true],[4,3,true],[5,3,false],[5,10,false]]);
+}), [[2,3,true],[2,5,true],[2,11,true],[3,3,true],[3,11,true],[4,3,true],[5,3,false],[5,11,false]]);
 
 for (let s = 0; s < G.TOTAL_STAGES; s++) {
   for (let t = 0; t < 200; t++) {

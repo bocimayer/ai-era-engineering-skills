@@ -99,7 +99,7 @@
       setMessage('Gratulálok! Megtanultad a betűrendet! ⭐ ' + state.stars, 'good');
       doneBtn.hidden = true;
       nextBtn.hidden = false;
-      nextBtn.textContent = 'Játszom még (10 szó, 5 betűs)';
+      nextBtn.textContent = 'Játszom még (11 szó, 5 betűs)';
       return;
     }
     renderList();
@@ -142,24 +142,19 @@
   });
 
   // Pointer drag: the card follows the finger; neighbours swap when crossed.
+  // Positions use page coordinates so the page may scroll mid-drag; holding
+  // a card near the top/bottom edge of the screen scrolls the page.
   var drag = null;
-  listEl.addEventListener('pointerdown', function (e) {
-    var li = e.target.closest('li.card');
-    if (!li || e.target.closest('button') || state.round.solved) return;
-    if (e.button !== undefined && e.button !== 0) return;
-    e.preventDefault();
-    li.setPointerCapture(e.pointerId);
-    li.classList.add('dragging');
-    drag = { li: li, id: e.pointerId, startY: e.clientY, baseTop: li.offsetTop, moved: false };
-  });
+  var EDGE = 70;
 
-  listEl.addEventListener('pointermove', function (e) {
-    if (!drag || e.pointerId !== drag.id) return;
+  function pageY(clientY) { return clientY + window.scrollY; }
+
+  function dragUpdate() {
     var li = drag.li;
-    var offset = e.clientY - drag.startY;
+    var y = pageY(drag.clientY);
+    var offset = y - drag.startY;
     if (Math.abs(offset) > 3) drag.moved = true;
     var mid = drag.baseTop + offset + li.offsetHeight / 2;
-
     var next = li.nextElementSibling, prev = li.previousElementSibling;
     if (next && mid > next.offsetTop + next.offsetHeight / 2) {
       listEl.insertBefore(next, li);
@@ -170,12 +165,44 @@
     var newTop = li.offsetTop;
     drag.startY += newTop - drag.baseTop;
     drag.baseTop = newTop;
-    li.style.transform = 'translateY(' + (e.clientY - drag.startY) + 'px)';
+    li.style.transform = 'translateY(' + (y - drag.startY) + 'px)';
+  }
+
+  function autoScroll() {
+    if (!drag) return;
+    var h = window.innerHeight, dy = 0;
+    if (drag.clientY < EDGE) dy = -Math.ceil((EDGE - drag.clientY) / 6);
+    else if (drag.clientY > h - EDGE) dy = Math.ceil((drag.clientY - (h - EDGE)) / 6);
+    if (dy) {
+      var before = window.scrollY;
+      window.scrollBy(0, dy);
+      if (window.scrollY !== before) dragUpdate();
+    }
+    drag.raf = requestAnimationFrame(autoScroll);
+  }
+
+  listEl.addEventListener('pointerdown', function (e) {
+    var li = e.target.closest('li.card');
+    if (!li || e.target.closest('button') || state.round.solved) return;
+    if (e.button !== undefined && e.button !== 0) return;
+    e.preventDefault();
+    li.setPointerCapture(e.pointerId);
+    li.classList.add('dragging');
+    drag = { li: li, id: e.pointerId, clientY: e.clientY, startY: pageY(e.clientY),
+             baseTop: li.offsetTop, moved: false };
+    drag.raf = requestAnimationFrame(autoScroll);
+  });
+
+  listEl.addEventListener('pointermove', function (e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag.clientY = e.clientY;
+    dragUpdate();
   });
 
   function endDrag(e) {
     if (!drag || e.pointerId !== drag.id) return;
     var li = drag.li;
+    cancelAnimationFrame(drag.raf);
     li.classList.remove('dragging');
     li.style.transform = '';
     var before = state.round.words.join('|');
