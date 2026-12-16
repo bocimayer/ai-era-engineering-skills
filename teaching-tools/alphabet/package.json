@@ -1,0 +1,9 @@
+{
+  "name": "abc-rendezo",
+  "private": true,
+  "description": "Hungarian alphabetical-order learning game for kids",
+  "scripts": {
+    "test": "node tests/check-alphabet.js && node tests/check-words.js && node tests/check-game.js",
+    "start": "python3 -m http.server 8080 --directory public"
+  }
+}

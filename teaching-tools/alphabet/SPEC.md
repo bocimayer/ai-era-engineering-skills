@@ -1,0 +1,115 @@
+# ABC-rendező – Hungarian alphabetical-order game for kids
+
+*Teaching Tools › Alphabet*
+
+## Goal
+
+A game that teaches a child to put Hungarian words into **alphabetical order**
+(betűrend), using the full, official Hungarian alphabet. Difficulty grows with
+word length and with the number of words per round. It runs in the browser
+(phone, tablet, desktop) and is hosted on Google Cloud (GCP).
+
+## The Hungarian alphabet (44 letters, official order)
+
+a á b c **cs** d **dz** **dzs** e é f g **gy** h i í j k l **ly** m n **ny** o ó ö ő
+p q r s **sz** t **ty** u ú ü ű v w x y z **zs**
+
+* Double and triple letters (cs, dz, dzs, gy, ly, ny, sz, ty, zs) are **one letter**.
+* Accented vowels are separate letters in the alphabet.
+
+### Ordering rules used (AkH. 12th edition, rules 15–17)
+
+1. Words are compared letter by letter, where a letter is an alphabet letter,
+   not a character: *gyár* = gy·á·r, *dzsem* = dzs·e·m.
+2. A multi-character letter comes after its single-character start:
+   *cukor* < *csiga* (c before cs), *sün* < *szem*, *nap* < *nyak*, *zab* < *zsák*.
+3. A doubled long consonant is two letters: *hosszú* = h·o·sz·sz·ú,
+   *hattyú* = h·a·ty·ty·ú.
+4. Short and long vowel pairs **a–á, e–é, i–í, o–ó, ö–ő, u–ú, ü–ű** count as the
+   same letter on the first pass (*ár* < *az*, because r < z). Only when two
+   words are otherwise identical does the short one come first (*kor* < *kór*).
+   o/ó and ö/ő are *different* letters (*olló* < *ököl*).
+5. A shorter word that is the start of a longer one comes first (*az* < *azt*).
+
+The game never puts two words in a round that differ only in vowel length
+(kor/kór), so the child never needs rule 4's tie-break.
+
+## Word length = number of alphabet letters
+
+"2-letter word" means 2 alphabet letters: *egy* (e·gy), *sző* (sz·ő), *ágy* (á·gy)
+are 2-letter words. This is how Hungarian children count letters.
+
+## Levels and stages
+
+| Level | Words used     | Stages (words per round) | Mistakes marked? |
+|-------|----------------|--------------------------|------------------|
+| 1     | 2-letter words | 3 → 5 → 7 → 9 → 10       | yes              |
+| 2     | 3-letter words | 3 → 5 → 7 → 9 → 10       | yes              |
+| 3     | 4-letter words | 3 → 5 → 7 → 9 → 10       | yes              |
+| 4     | 5-letter words | 3 → 5 → 7 → 9 → 10       | **no**           |
+
+20 stages in total. The game starts at level 1 with 3 words.
+
+## How a round works
+
+1. The child gets N shuffled words (never already in order).
+2. They drag the words into alphabetical order (or use ▲/▼ buttons), then press **Kész!** (Done).
+3. **Correct on the first try** → star ⭐, move to the next stage
+   (e.g. 3 → 5 words; after 10 words → next level with 3 words).
+4. **Wrong** →
+   * **Levels 1–3:** the words that are in the wrong *order* are coloured.
+     It is about **order, not position**: if one word is misplaced, everything
+     after it is also shifted, but only that one word is marked. Technically:
+     the marked words are the smallest set whose moving makes the list
+     correct (all words outside a longest increasing subsequence).
+   * **Level 4:** nothing is marked; the message just says something is out
+     of place. The child has to find it.
+   * The child **must fix** the order and press Done again; they cannot skip.
+   * Once fixed, the **same stage is played again** with new words (e.g. a
+     mistake on 7 four-letter words → fix it → another 7 four-letter words;
+     if that one is right first time → 9 four-letter words).
+5. After the last stage (10 five-letter words) there is a finale screen;
+   the child can keep playing 10-word rounds.
+
+## Progress
+
+* Shown at the top: the 4 levels with their 5 stages (3, 5, 7, 9, 10); done
+  stages are gold, the current one blue. Stars count perfect rounds.
+* Saved in the browser (localStorage), so closing the page keeps progress.
+  "Újrakezdés" restarts from the beginning.
+* An expandable strip shows the 44-letter alphabet as a reference.
+
+## Word bank
+
+* At least 4 words per letter per level was the target. Everyday, child-friendly
+  words, no ambiguous compounds (e.g. *házsor*, where "zs" is not the letter zs).
+* Real gaps: Hungarian has (almost) no native words starting with **dz, q, w,
+  x, y**, and very few 2-letter words for many letters (c, g, ly, ty, z, zs…).
+  The game draws from all words of a length, so gaps do not block play.
+  Current counts: 95 two-letter, 144 three-letter, 148 four-letter,
+  138 five-letter words. `npm test` prints coverage per letter.
+* Words live in `public/js/words.js` and can be extended; the test checks that
+  each word has the right length and is filed under its first letter.
+
+## Technical design
+
+* Static web app (HTML/CSS/vanilla JS, no build step, works offline once loaded).
+  * `public/js/alphabet.js` – letters, splitting words into letters, comparator, "misplaced" detection.
+  * `public/js/words.js` – word bank.
+  * `public/js/game.js` – levels, stages, round generation, checking, progression.
+  * `public/js/ui.js` – touch/mouse drag-and-drop, buttons, progress, saving.
+* Interface language: Hungarian.
+* Hosting on GCP: Cloud Run with the included `Dockerfile` (nginx, port 8080):
+
+  ```bash
+  gcloud run deploy abc-rendezo --source . --region europe-west1 --allow-unauthenticated
+  ```
+
+  (App Engine standard or a Cloud Storage static bucket work too — it is only static files.)
+* Tests: `npm test` (Node, no dependencies).
+
+## Possible next steps
+
+* Child profiles (several kids on one device) or cloud-saved progress.
+* Read words aloud (speech) and pictures for words.
+* More words for thin letters; teacher view with statistics.

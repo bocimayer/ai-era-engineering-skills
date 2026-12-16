@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ABC-rendező – betűrend játék</title>
+  <meta name="description" content="Gyakorold a magyar betűrendet: tedd sorba a szavakat!">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1>ABC-rendező</h1>
+    <div class="stats" aria-live="polite">
+      <span title="Csillagok">⭐ <b id="stars">0</b></span>
+      <button id="resetBtn" class="ghost" type="button">Újrakezdés</button>
+    </div>
+  </header>
+
+  <section class="progress" aria-label="Haladás">
+    <div id="levels" class="levels"></div>
+  </section>
+
+  <details class="abc">
+    <summary>A magyar ábécé (44 betű)</summary>
+    <div id="abcStrip" class="abc-strip"></div>
+    <p class="abc-note">A szavak sorba rendezésénél az <b>a–á, e–é, i–í, o–ó, ö–ő, u–ú, ü–ű</b>
+      párokat először egyformának vesszük; csak ha a két szó egyébként azonos,
+      akkor jön előbb a rövid (kor, kór).</p>
+  </details>
+
+  <main class="board">
+    <div class="task">
+      <h2 id="title">1. szint</h2>
+      <p id="subtitle">Tedd a szavakat betűrendbe!</p>
+    </div>
+
+    <ol id="list" class="list" aria-label="Szavak"></ol>
+
+    <p id="message" class="message" role="status" aria-live="polite"></p>
+
+    <div class="actions">
+      <button id="doneBtn" class="primary" type="button">Kész!</button>
+      <button id="nextBtn" class="primary" type="button" hidden>Tovább ➜</button>
+    </div>
+  </main>
+
+  <div id="celebrate" class="celebrate" hidden></div>
+
+  <script src="js/alphabet.js"></script>
+  <script src="js/words.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/ui.js"></script>
+</body>
+</html>
