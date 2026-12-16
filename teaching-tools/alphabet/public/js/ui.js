@@ -72,7 +72,7 @@
       : 'Tedd ' + info.count + ' szót betűrendbe! (' + (info.stepInLevel + 1) + '/' + info.stepsPerLevel + ')';
   }
 
-  function cardHtml(word, i, n) {
+  function cardHtml(word) {
     var cls = 'card';
     var r = state.round;
     if (r.solved) cls += ' right';
@@ -80,15 +80,12 @@
     return '<li class="' + cls + '" data-word="' + word + '">' +
       '<span class="grip" aria-hidden="true">⋮⋮</span>' +
       '<span class="word">' + word + '</span>' +
-      '<span class="move">' +
-      '<button type="button" data-dir="-1" aria-label="' + word + ' feljebb"' + (i === 0 || r.solved ? ' disabled' : '') + '>▲</button>' +
-      '<button type="button" data-dir="1" aria-label="' + word + ' lejjebb"' + (i === n - 1 || r.solved ? ' disabled' : '') + '>▼</button>' +
-      '</span></li>';
+      '</li>';
   }
 
   function renderList() {
     var w = state.round.words;
-    listEl.innerHTML = w.map(function (word, i) { return cardHtml(word, i, w.length); }).join('');
+    listEl.innerHTML = w.map(function (word, i) { return cardHtml(word); }).join('');
   }
 
   function render() {
@@ -125,22 +122,6 @@
     if (k !== -1) m.splice(k, 1);
   }
 
-  listEl.addEventListener('click', function (e) {
-    var btn = e.target.closest('button[data-dir]');
-    if (!btn || state.round.solved) return;
-    var li = btn.closest('li');
-    var words = state.round.words;
-    var i = words.indexOf(li.getAttribute('data-word'));
-    var j = i + Number(btn.getAttribute('data-dir'));
-    if (j < 0 || j >= words.length) return;
-    var t = words[i]; words[i] = words[j]; words[j] = t;
-    unmark(t);
-    save();
-    renderList();
-    var again = listEl.children[j].querySelector('button[data-dir="' + btn.getAttribute('data-dir') + '"]');
-    if (again && !again.disabled) again.focus();
-  });
-
   // Pointer drag: the card follows the finger; neighbours swap when crossed.
   // Positions use page coordinates so the page may scroll mid-drag; holding
   // a card near the top/bottom edge of the screen scrolls the page.
@@ -154,25 +135,30 @@
     var y = pageY(drag.clientY);
     var offset = y - drag.startY;
     if (Math.abs(offset) > 3) drag.moved = true;
-    var mid = drag.baseTop + offset + li.offsetHeight / 2;
-    var next = li.nextElementSibling, prev = li.previousElementSibling;
-    if (next && mid > next.offsetTop + next.offsetHeight / 2) {
-      listEl.insertBefore(next, li);
-    } else if (prev && mid < prev.offsetTop + prev.offsetHeight / 2) {
-      listEl.insertBefore(li, prev);
+    // swap past as many neighbours as the finger has crossed (fast drags)
+    for (var guard = 0; guard < 50; guard++) {
+      var mid = drag.baseTop + (y - drag.startY) + li.offsetHeight / 2;
+      var next = li.nextElementSibling, prev = li.previousElementSibling;
+      if (next && mid > next.offsetTop + next.offsetHeight / 2) {
+        listEl.insertBefore(next, li);
+      } else if (prev && mid < prev.offsetTop + prev.offsetHeight / 2) {
+        listEl.insertBefore(li, prev);
+      } else break;
+      // keep the card under the finger after a swap
+      var newTop = li.offsetTop;
+      drag.startY += newTop - drag.baseTop;
+      drag.baseTop = newTop;
     }
-    // keep the card under the finger after a swap
-    var newTop = li.offsetTop;
-    drag.startY += newTop - drag.baseTop;
-    drag.baseTop = newTop;
     li.style.transform = 'translateY(' + (y - drag.startY) + 'px)';
   }
 
   function autoScroll() {
     if (!drag) return;
     var h = window.innerHeight, dy = 0;
-    if (drag.clientY < EDGE) dy = -Math.ceil((EDGE - drag.clientY) / 6);
-    else if (drag.clientY > h - EDGE) dy = Math.ceil((drag.clientY - (h - EDGE)) / 6);
+    var dir = drag.clientY - drag.downY;  // only scroll toward where the card is being moved
+    if (Math.abs(dir) < 20) { drag.raf = requestAnimationFrame(autoScroll); return; }
+    if (dir < 0 && drag.clientY < EDGE) dy = -Math.ceil((EDGE - drag.clientY) / 6);
+    else if (dir > 0 && drag.clientY > h - EDGE) dy = Math.ceil((drag.clientY - (h - EDGE)) / 6);
     if (dy) {
       var before = window.scrollY;
       window.scrollBy(0, dy);
@@ -183,12 +169,12 @@
 
   listEl.addEventListener('pointerdown', function (e) {
     var li = e.target.closest('li.card');
-    if (!li || e.target.closest('button') || state.round.solved) return;
+    if (!li || state.round.solved) return;
     if (e.button !== undefined && e.button !== 0) return;
     e.preventDefault();
     li.setPointerCapture(e.pointerId);
     li.classList.add('dragging');
-    drag = { li: li, id: e.pointerId, clientY: e.clientY, startY: pageY(e.clientY),
+    drag = { li: li, id: e.pointerId, clientY: e.clientY, downY: e.clientY, startY: pageY(e.clientY),
              baseTop: li.offsetTop, moved: false };
     drag.raf = requestAnimationFrame(autoScroll);
   });

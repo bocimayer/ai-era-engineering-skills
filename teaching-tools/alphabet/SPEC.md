@@ -53,7 +53,7 @@ are 2-letter words. This is how Hungarian children count letters.
 ## How a round works
 
 1. The child gets N shuffled words (never already in order).
-2. They drag the words into alphabetical order (or use ▲/▼ buttons), then press **Kész!** (Done).
+2. They drag and drop the words into alphabetical order (no buttons), then press **Kész!** (Done).
    Word cards are not full width: on a phone the free strip beside them is for
    scrolling the page (e.g. down to the Done button); dragging a card near the
    top/bottom edge of the screen scrolls too.
