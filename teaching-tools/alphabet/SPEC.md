@@ -106,6 +106,10 @@ are 2-letter words. This is how Hungarian children count letters.
   ```
 
   (App Engine standard or a Cloud Storage static bucket work too — it is only static files.)
+* **Live deployment:** https://abc-rendezo-144318399804.europe-west1.run.app
+  * GCP project `teaching-tools-60792` ("Teaching Tools"), billing account "add-ons".
+  * Cloud Run service `abc-rendezo`, region `europe-west1`, public, max 2 instances, 256 MiB.
+  * Redeploy: `gcloud run deploy abc-rendezo --source . --region europe-west1 --project teaching-tools-60792`
 * Tests: `npm test` (Node, no dependencies).
 
 ## Possible next steps
