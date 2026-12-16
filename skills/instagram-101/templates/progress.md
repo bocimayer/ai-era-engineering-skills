@@ -9,14 +9,16 @@
 - Who I help / how:
 - Best social proof:
 - Offer + link:
+- Account purpose / audience:
 - Target market countries:
+- Minimum age decision: <e.g. 25 outside HU+AT / skipped: global audience> (reason)
 
 ## Phase 1: setup
 | # | Item | Status | Date | Evidence / notes |
 |---|------|--------|------|------------------|
 | 1.1 | Search-engine visibility | todo | | |
 | 1.2 | Account suggestions on profiles | todo | | |
-| 1.3 | Minimum age 25 outside target market | todo | | confirm it fits the audience |
+| 1.3 | Minimum age (per audience) | todo | | see Profile facts |
 | 1.4 | Cross-posting to Facebook | todo | | |
 | 1.5 | Upload at highest quality | todo | | |
 | 1.6 | Bio (5 parts) | todo | | |

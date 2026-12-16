@@ -8,7 +8,7 @@ Two skills, one for each side of the interview table, plus a stateful Instagram 
 |---|---|---|
 | [`interview-prep`](skills/interview-prep/SKILL.md) | Engineers | Coaches you through scored practice drills for the three skills modern interviews actually test: specification quality, output evaluation, failure-mode reasoning. Drills use your own stack. |
 | [`interview-designer`](skills/interview-designer/SKILL.md) | Hiring teams | Builds company-specific question sets, scorecards, and job descriptions under five hard generation rules; audits an existing process for interview drift. |
-| [`instagram-101`](skills/instagram-101/SKILL.md) | Creators / founders | Instagram growth playbook as a resumable workflow: profile setup checklist, per-post content loop, insights review. Keeps state in `insta-101/progress.md` and picks up the next open item whenever Instagram comes up. |
+| [`instagram-101`](skills/instagram-101/SKILL.md) | Creators / founders | Instagram growth playbook as a resumable workflow: profile setup checklist, per-post content loop, insights review. Keeps one progress file per account in a Google Drive folder (`Insta 101`) and picks up the next open item whenever Instagram comes up. |
 
 ## Install
 

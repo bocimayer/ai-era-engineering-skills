@@ -16,8 +16,10 @@ The full playbook (every checklist and rule) is in
 
 ## Prerequisites
 
-- The user's niche, who they help, their offer and one link to it. Ask once
-  and store the answers in the progress file under **Profile facts**.
+- For each account: its niche, who it helps, its offer and one link, its
+  audience and target countries. Ask once per account and store the
+  answers in that account's file under **Profile facts**.
+- A Google Drive connector, to keep progress (see Step 0).
 - Access to the Instagram app, and to Instagram in a desktop browser (one
   setting is desktop-only).
 - Claude cannot log in to Instagram. Every check is done from a screenshot
@@ -27,26 +29,50 @@ The full playbook (every checklist and rule) is in
 
 ## Step 0: resume (do this every time Instagram comes up)
 
-1. Find the progress file. Check in this order and use the first one found:
-   - `insta-101/progress.md` in the current working directory
-   - `~/.claude/insta-101/progress.md`
-2. **Found:** read it, then tell the user in a few lines:
-   - the current phase,
+Progress is kept in Google Drive, one file per account, so it survives
+across sessions and devices.
+
+**Layout in Drive**
+- Folder: `Insta 101` (top level of My Drive).
+- `accounts.md`: an index with one line per account: handle, purpose or
+  audience, file name, current phase, next action, last session date.
+- `progress-<handle>.md`: one per account, created from
+  `templates/progress.md`.
+
+**Drive access:** use whichever Google Drive tool the session has (the
+user's preferred connector platform first, then a built-in Google Drive
+connector). Create these files with that connector yourself: some
+connectors can only edit files they created. Read the whole file, change
+it, and write the whole file back. If no Drive tool is connected, ask the
+user to connect one. Only if they decline, use local files at
+`~/.claude/insta-101/` with the same layout, and warn them that cloud
+sessions lose local files.
+
+**Steps**
+1. Find the `Insta 101` folder and read `accounts.md`. If the folder does
+   not exist, create it and an empty `accounts.md`.
+2. **Pick the account.** If the user named a handle, or it is obvious from
+   context, use it. If several accounts exist and it is unclear, list them
+   with their next actions and ask which one. Do not guess: each account
+   has a different audience and different settings.
+3. **Account file exists:** read it, then tell the user in a few lines:
+   - the account and the current phase,
    - items done since the last session,
    - the **next open item**, and any items marked `needs-fix`,
    - whether an insights review is due (see Phase 3 for when).
 
    Then handle the user's request. If they did not ask for anything
    specific, offer to continue with the next open item.
-3. **Not found:** copy `templates/progress.md` to
-   `insta-101/progress.md` in the working directory, or to
-   `~/.claude/insta-101/progress.md` if no project folder fits. Collect the
-   profile facts, then start Phase 1.
-4. In a cloud or temporary session, tell the user that the file is lost
-   unless it is committed or saved somewhere lasting, and offer to commit it.
+4. **New account:** create `progress-<handle>.md` from
+   `templates/progress.md`, add a line to `accounts.md`, collect the
+   profile facts (including the audience and target countries), then start
+   Phase 1.
+5. If the user asks for an overview ("how are my accounts doing"), report
+   from `accounts.md`, and flag any account with a review due or a
+   `needs-fix` item.
 
-**Rule:** do not start new work while an earlier item is `needs-fix` unless
-the user tells you to. Raise it first.
+**Rule:** do not start new work on an account while an earlier item on it
+is `needs-fix` unless the user tells you to. Raise it first.
 
 ## Phase 1: one-time profile setup
 
@@ -57,13 +83,26 @@ user apply it, check it against the pass criteria, then update the file.
 |---|------|------|
 | 1.1 | Settings: search-engine visibility | "Allow public photos and videos to appear in search engine results" is on (Account privacy). |
 | 1.2 | Settings: account suggestions | "Show account suggestions on profiles" is on (desktop → Settings). |
-| 1.3 | Settings: minimum age | Minimum age is 25 for countries outside the target market (Account type and tools → Other → Minimum age). **Ask first:** this setting narrows reach, so confirm that it fits the user's audience. |
+| 1.3 | Settings: minimum age | Decided per account from its audience (see the note below), and the setting matches the decision recorded in the file. |
 | 1.4 | Settings: cross-posting | Facebook is connected and sharing posts and reels is on. |
 | 1.5 | Settings: upload quality | "Upload at highest quality" is on (Media quality). |
 | 1.6 | Bio | All five parts are present: tagline (name + niche keywords), elevator pitch (who you help and how), social proof, a CTA pointing to the link, and one direct link to the offer (not a link list). |
 | 1.7 | Highlights | Client results, About me and Offer (with a CTA) exist. Optional: Testimonials (video) and FAQ. |
 | 1.8 | Pinned posts | Three pinned: founder story, offer breakdown/pitch, and social proof (best case study). Each one is a published post. |
 | 1.9 | Tool stack | The user has picked the tools they will use from the list in the playbook. Record the choices. |
+
+**Minimum age (1.3) is a per-account decision.** The video's default is:
+minimum age 25 for countries outside the target market (Account type and
+tools → Other → Minimum age). It narrows reach, so for each account:
+- Use it when the account sells to adults in specific countries and
+  views from elsewhere are noise.
+- Skip it or use a lower age when the audience is young, global, or when
+  reach matters more than targeting (for example community, education or
+  awareness accounts).
+
+Propose a choice with a one-line reason, let the user decide, and record
+the decision and reason under **Profile facts → Minimum age decision**.
+`skipped (reason)` counts as complete for this item.
 
 Note: Instagram menu names change. If the user cannot find a setting at the
 path given, have them search for its name in the Settings search bar, and
@@ -121,9 +160,10 @@ review as due when any post in the log is more than 72 hours old and has no
 
 ## Updating the progress file
 
-After every step that changes state, update the file straight away: status,
-date, short evidence ("screenshot checked" or "user-confirmed") and the
-**Next action** line at the top. End each session by restating the next
+After every step that changes state, update the account's file in Drive
+straight away: status, date, short evidence ("screenshot checked" or
+"user-confirmed") and the **Next action** line at the top. Then update that
+account's line in `accounts.md` (phase, next action, date). End each session by restating the next
 action to the user.
 
 Status values: `todo`, `in-progress`, `done`, `done (user-confirmed)`,
@@ -137,8 +177,12 @@ Status values: `todo`, `in-progress`, `done`, `done (user-confirmed)`,
 - **The user wants to skip setup and just post:** allow it, but keep
   Phase 1 items open. Remind them at the next resume, because the bio and
   pinned posts are what turn views into followers.
-- **Several progress files found:** list them and ask which account each
-  one covers. One file per account; name them `progress-<handle>.md`.
+- **Account not listed in `accounts.md`, or files without an index line:**
+  rebuild the index from the `progress-*.md` files in the folder before
+  going on.
+- **Drive write refused:** the connector may only edit files it created.
+  Create a new copy of the file with the connector, tell the user which
+  old file to delete, and update `accounts.md`.
 - **No insight numbers available:** mark the review `blocked (no data)`
   and do not guess.
 - **The tools have changed or shut down:** the tool list comes from a 2026
