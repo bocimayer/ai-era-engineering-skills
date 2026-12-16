@@ -39,6 +39,16 @@ across sessions and devices.
 - `progress-<handle>.md`: one per account, created from
   `templates/progress.md`.
 
+**Which Drive:** the user's **personal** Google Drive (the bocimayer
+account), not the work/organization one. When the connector has several
+Google accounts connected, pick the personal one explicitly every time.
+The folder already exists: `Insta 101`, folder ID
+`1_teT1clMDeXD_L2v376efm67wv637VsO`. Look it up by ID first; never create a
+second `Insta 101` folder.
+
+Store files as `text/markdown` (not Google Docs), so they can be read and
+overwritten as plain text.
+
 **Drive access:** use whichever Google Drive tool the session has (the
 user's preferred connector platform first, then a built-in Google Drive
 connector). Create these files with that connector yourself: some
