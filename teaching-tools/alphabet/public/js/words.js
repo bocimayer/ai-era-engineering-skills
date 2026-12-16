@@ -1,20 +1,95 @@
 /*
- * Hungarian word bank, grouped by word length (in alphabet letters, not
- * characters: "egy" = e·gy is a 2-letter word, "gyár" = gy·á·r has 3) and by
- * the alphabet letter the word starts with.
+ * Hungarian word bank.
  *
- * Words are everyday, child-friendly, written in lower case, and avoid
- * compounds whose letter split would be ambiguous (e.g. "házsor" = ház+sor,
- * where "zs" is not the letter zs).
+ * Source of truth: the word list of the workbook page "Másolás, tollbamondás –
+ * Szóról szóra" (lines 1–68), in BOOK below. A word's level comes from its
+ * length in alphabet letters, not characters: "egy" = e·gy has 2 letters,
+ * "gyár" = gy·á·r has 3. Book words longer than 5 letters are not used.
  *
- * Gaps are real: Hungarian has (almost) no native words starting with
- * dz, q, w, x or y, and very few 2-letter words for many letters. See
- * SPEC.md ("Word bank coverage").
+ * EXTRA words are only used to fill gaps: for each word length and each
+ * alphabet letter, if the book has fewer than 4 words starting with that
+ * letter, EXTRA words of that letter are added until there are 4 (or EXTRA
+ * runs out). Hungarian has (almost) no words starting with dz, q, w, x, y.
  */
 (function (root) {
   'use strict';
 
-  var WORDS = {
+  var A = root.HuAlphabet || (typeof require === 'function' && require('./alphabet.js'));
+
+  // Book words (Másolás, tollbamondás – Szóról szóra, lines 1–68), in book order.
+  // Hyphenated names (Szelidi-tó, Tisza-tó, Budai-hegység) are left out.
+  var BOOK = [
+    /*  1 */ 'haj', 'vaj', 'gólya', 'sólyom', 'gally', 'borjú', 'súly', 'máj', 'fej', 'varjú', 'ölyv', 'fürj', 'szabály',
+    /*  2 */ 'baj', 'harkály', 'lyuk', 'ujj', 'bagoly', 'szajkó', 'moly', 'cékla', 'zeller', 'borsó', 'paprika',
+    /*  3 */ 'szárnyashajó', 'tutaj', 'uszály', 'vitorláshajó', 'csónak', 'kajak', 'jármű', 'kenu', 'veszély',
+    /*  4 */ 'szúnyog', 'szarvasbogár', 'szöcske', 'szitakötő', 'szentjánosbogár', 'sütőtök',
+    /*  5 */ 'virág', 'vitorlás', 'vidék', 'viszály', 'vihar', 'villamos', 'sziget', 'szirom', 'szikla', 'szita',
+    /*  6 */ 'szivárvány', 'szilveszter', 'Kata', 'kapa', 'Karola', 'Kamilla', 'kalapács', 'kasza', 'korona',
+    /*  7 */ 'korpa', 'korcsolya', 'korall', 'szerkezet', 'szervezet', 'szerencse', 'szerszám',
+    /*  8 */ 'kormány', 'hajlék', 'hajnal', 'hajcsár', 'hajó', 'hajdú', 'Margit', 'Marcell', 'Martin', 'Maros',
+    /*  9 */ 'Mariann', 'sarló', 'saroglya', 'sarkantyú', 'Sarolta', 'saru', 'sarj', 'sarlatán', 'strucc',
+    /* 10 */ 'kút', 'szárny', 'meggy', 'sakk', 'dió', 'tea', 'piac', 'leány', 'fiók', 'csikó', 'karó', 'kapu', 'toboz',
+    /* 11 */ 'cipő', 'dongó', 'mosdó', 'alku', 'ablak', 'ajtó', 'birtok', 'kendő', 'asztal', 'szekrény',
+    /* 12 */ 'András', 'krumpli', 'centrum', 'Endre', 'virsli', 'ostrom', 'templom', 'hangzás', 'tartás',
+    /* 13 */ 'edzés', 'lándzsa', 'bodza', 'findzsa', 'madzag', 'dodzsem', 'brindza', 'bendzsó',
+    /* 14 */ 'szállás', 'csillag', 'függöny', 'bosszú', 'kotta', 'pikkely', 'ünnep', 'vessző', 'dinnye', 'szú',
+    /* 15 */ 'asszony', 'faggyú', 'kesztyű', 'kalács', 'könyv',
+    /* 16 */ 'könny', 'morzsa', 'maharadzsa', 'hold', 'tombola', 'barátkozás', 'cseresznye',
+    /* 17 */ 'sár', 'sirály', 'halandzsa', 'komp', 'hangya', 'csepp', 'gereblye', 'madárfióka',
+    /* 18 */ 'viasz', 'turistajelzés', 'liba', 'hiba', 'Rita', 'csíra', 'villa', 'Pálma', 'táska',
+    /* 19 */ 'barka', 'szálka', 'fáklya', 'göröngy', 'öröm', 'Ödön', 'költő', 'öltöny', 'ököl', 'rigó',
+    /* 20 */ 'kígyó', 'Miklós', 'cipó', 'manó', 'margó', 'Kató', 'csákó', 'patkó', 'néző', 'kő',
+    /* 21 */ 'mező', 'erdő', 'Ernő', 'lejtő', 'Samu', 'vályú', 'daru', 'batyu', 'hamu', 'anyu', 'seprű',
+    /* 22 */ 'szegfű', 'menü', 'betű', 'nedű', 'szó', 'tó', 'folyosó', 'akció', 'László', 'bogyó', 'cső',
+    /* 23 */ 'edző', 'Győző', 'hüllő', 'golyó', 'korsó', 'hordó', 'folyó',
+    /* 24 */ 'holló', 'ernyő', 'szellő', 'szerző', 'fenyő', 'felhő', 'tanú', 'bábu', 'fiú',
+    /* 25 */ 'gyanú', 'Pityu', 'odú', 'gyalu', 'sarjú', 'búcsú',
+    /* 26 */ 'hattyú', 'apu', 'kátyú', 'áru', 'gyapjú', 'gyűszű', 'hegedű', 'derű',
+    /* 27 */ 'eskü', 'fű', 'dalmű', 'gyűrű', 'köszörű', 'fésű', 'mű', 'revü', 'erőmű', 'tű',
+    /* 28 */ 'csengettyű', 'tetű', 'ború',
+    /* 30 */ 'keselyű', 'koszorú', 'fogantyú',
+    /* 32 */ 'esztendő', 'selejtező', 'esernyő',
+    /* 33 */ 'sas', 'sás', 'lap', 'láp', 'bab', 'báb', 'kor', 'kór', 'kar', 'kár', 'háj', 'csap', 'csáp', 'mez', 'méz',
+    /* 34 */ 'báj', 'agy', 'ágy', 'gaz', 'gáz', 'Örs', 'őrs', 'boci', 'Évi', 'mozi', 'Kati', 'póni', 'fagyi', 'maci',
+    /* 35 */ 'masni', 'Sanyi', 'sámli', 'néni', 'bácsi', 'kifli', 'hiszti', 'kanári', 'zokni', 'öcsi', 'hobbi', 'puszi',
+    /* 36 */ 'zsűri', 'lokni', 'Zoli', 'foci', 'Tibi', 'makk', 'csekk', 'lakk', 'csuka', 'bakancs',
+    /* 37 */ 'toll', 'szél', 'küllő', 'olló', 'bál', 'pillangó', 'boly',
+    /* 38 */ 'hajtás', 'agancs', 'éjjel', 'Anna', 'öccs', 'meggyfa',
+    /* 39 */ 'kanna', 'poggyász', 'szalonna', 'hegy', 'macska', 'sajt', 'szánkó',
+    /* 40 */ 'uzsonna', 'morgás', 'véső', 'újság', 'forrás', 'konty',
+    /* 41 */ 'varrás', 'édesség', 'pötty', 'sírás', 'egészség', 'tavaly', 'ponty', 'orr', 'vadság',
+    /* 42 */ 'csúszda', 'pinty', 'sorrend', 'orvosság', 'összeg', 'Mátyás', 'kancsó', 'háló', 'vetítő', 'eső',
+    /* 43 */ 'evezőt', 'kaput', 'pónit', 'patkót', 'hegedűt', 'kiflit', 'csikót', 'bált', 'fagyit', 'csengőt',
+    /* 44 */ 'húst', 'cipőt', 'odút', 'fésűt', 'ajtót', 'iskolát', 'repülőt', 'ecset', 'kéményt', 'vonat',
+    /* 45 */ 'kabát', 'lapát', 'hát', 'asztalt', 'állat', 'gombát', 'házat', 'liszt',
+    /* 46 */ 'kezet', 'épület', 'könyvet', 'széket', 'út', 'erdőt', 'rét', 'hattyút', 'kacat', 'hazát', 'rétet', 'teát',
+    /* 47 */ 'boltból', 'hóból', 'dióból', 'kőből', 'kertből', 'helyből', 'holdtól', 'varjútól', 'vályútól',
+    /* 48 */ 'pénztől', 'földtől', 'ködtől', 'útról', 'fiókról', 'lábról', 'kézről', 'betűről', 'ecsetről', 'házról',
+    /* 49 */ 'kislány', 'kutya', 'fa', 'növény', 'ember', 'gomba', 'egér',
+    /* 50 */ 'számítógép', 'tolltartó', 'táncol', 'kerékpár', 'roller', 'füzet', 'szék', 'tál',
+    /* 51 */ 'illat', 'barátság', 'hang', 'szépség', 'boldogság', 'szeretet', 'butaság', 'érzés',
+    /* 52 */ 'szerelem', 'lámpa', 'szín', 'harag', 'gyerek', 'tölgyfa',
+    /* 53 */ 'fotel', 'pipacs', 'tányér', 'televízió', 'béke',
+    /* 54 */ 'autók', 'lány', 'felhők', 'városok', 'lányok', 'férfi', 'barát',
+    /* 55 */ 'uszoda', 'lámpák', 'gyerekek', 'színészek', 'tulipán', 'tudósok', 'szobor', 'paripák', 'írók',
+    /* 56 */ 'bácsik', 'medve', 'képek', 'pék', 'falak', 'árok', 'házak', 'fiókok', 'tök', 'fogak',
+    /* 57 */ 'fék', 'főnök', 'zsebek', 'várak', 'tyúk', 'ízek', 'pók', 'lábak', 'fánk', 'tok', 'emlék', 'ék',
+    /* 58 */ 'nyak', 'állatok', 'láncok', 'zsák', 'kertek', 'lék', 'füzetek', 'illatok', 'könyvek',
+    /* 59 */ 'Péter', 'Katalin', 'Cirmi', 'Rex', 'Piroska', 'Micó', 'Bodri', 'Mihály', 'Szilvia',
+    /* 60 */ 'Cili', 'Bundás', 'Károly', 'Orsolya', 'Bajusz', 'Cézár', 'Emese', 'Elek', 'elefánt',
+    /* 61 */ 'Eszter', 'Erzsébet', 'eper', 'ecet', 'Gyöngyi', 'Gyula', 'Gyöngyvér',
+    /* 62 */ 'gyík', 'gyertya', 'György', 'kör', 'Kolos', 'Klára',
+    /* 63 */ 'Ottó', 'kéz', 'Olivér', 'osztály', 'olaj', 'Olívia', 'ország', 'Olga', 'Kína',
+    /* 64 */ 'Debrecen', 'Szlovákia', 'Miskolc', 'Ausztria', 'Szeged', 'Románia', 'Duna', 'Pécs', 'Bükk',
+    /* 65 */ 'Mátra', 'Tisza', 'Pilis', 'Rába', 'Körös', 'Mecsek', 'Kőszeg', 'Börzsöny', 'Szerbia', 'Berettyó',
+    /* 66 */ 'hegység', 'völgy', 'Bodrog', 'Bakony', 'szakadék',
+    /* 67 */ 'medence', 'Cserhát', 'Fertő', 'Zsámbék',
+    /* 68 */ 'dombság', 'Eger', 'patak', 'Ukrajna', 'fennsík'
+  ];
+
+
+  // Fill-in words, grouped by length and first letter.
+  var EXTRA = {
     2: {
       a: ['az', 'ad', 'agy', 'ah'],
       'á': ['ár', 'ás', 'ász', 'ágy', 'át'],
@@ -173,19 +248,44 @@
     }
   };
 
-  /** Flat, de-duplicated list of words of a given length. */
-  function pool(len) {
-    var seen = {}, out = [];
-    var byLetter = WORDS[len] || {};
-    Object.keys(byLetter).forEach(function (k) {
-      byLetter[k].forEach(function (w) {
-        if (!seen[w]) { seen[w] = true; out.push(w); }
+  var MIN_PER_LETTER = 4;
+  var cache = {};
+
+  /**
+   * Words of a given length, grouped by first letter: book words first,
+   * then EXTRA words only where the book has fewer than MIN_PER_LETTER.
+   * Each entry is { word, source: 'book' | 'extra' }.
+   */
+  function byLetter(len) {
+    if (cache[len]) return cache[len];
+    var groups = {}, seen = {};
+    function add(w, source) {
+      var key = w.toLowerCase();
+      if (seen[key] || A.length(w) !== len) return;
+      seen[key] = true;
+      var l = A.firstLetter(w);
+      (groups[l] = groups[l] || []).push({ word: w, source: source });
+    }
+    BOOK.forEach(function (w) { add(w, 'book'); });
+    var extra = EXTRA[len] || {};
+    A.LETTERS.forEach(function (l) {
+      (extra[l] || []).forEach(function (w) {
+        if ((groups[l] || []).length < MIN_PER_LETTER) add(w, 'extra');
       });
+    });
+    return (cache[len] = groups);
+  }
+
+  /** Flat list of the words used for a given length. */
+  function pool(len) {
+    var g = byLetter(len), out = [];
+    A.LETTERS.forEach(function (l) {
+      (g[l] || []).forEach(function (e) { out.push(e.word); });
     });
     return out;
   }
 
-  var api = { WORDS: WORDS, pool: pool };
+  var api = { BOOK: BOOK, EXTRA: EXTRA, MIN_PER_LETTER: MIN_PER_LETTER, byLetter: byLetter, pool: pool };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HuWords = api;
 })(this);

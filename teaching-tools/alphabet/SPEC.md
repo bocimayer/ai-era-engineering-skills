@@ -84,15 +84,28 @@ are 2-letter words. This is how Hungarian children count letters.
 
 ## Word bank
 
-* At least 4 words per letter per level was the target. Everyday, child-friendly
-  words, no ambiguous compounds (e.g. *házsor*, where "zs" is not the letter zs).
-* Real gaps: Hungarian has (almost) no native words starting with **dz, q, w,
-  x, y**, and very few 2-letter words for many letters (c, g, ly, ty, z, zs…).
-  The game draws from all words of a length, so gaps do not block play.
-  Current counts: 95 two-letter, 144 three-letter, 148 four-letter,
-  138 five-letter words. `npm test` prints coverage per letter.
-* Words live in `public/js/words.js` and can be extended; the test checks that
-  each word has the right length and is filed under its first letter.
+* **Source:** the word list of the workbook page *Másolás, tollbamondás – Szóról
+  szóra* (lines 1–68, 566 distinct words, including names such as *Évi*, *Ödön*,
+  *Rex*, which keep their capital letter). Hyphenated names (*Szelidi-tó,
+  Tisza-tó, Budai-hegység*) are left out. Two words that look like misprints in
+  the book were also left out: *fagyú* (line 38) and *bólya* (line 40).
+* A word's level follows from its length in alphabet letters; book words longer
+  than 5 letters are not used by the game.
+* **Fill-in rule:** extra (non-book) words are only added where the book has
+  fewer than **4 words for a given letter at a given length**, and only up to 4.
+* Result:
+
+  | Length | Book words | Fill-in words | Letters still under 4 |
+  |--------|-----------:|--------------:|-----------------------|
+  | 2      | 13         | 75            | many (few 2-letter words exist); none at all for c, g, z, zs, ly, ty, dz, dzs, q, w, x, y |
+  | 3      | 69         | 70            | dzs, í, ly, ó, ő, ty, u, ú, ü, zs; none for dz, ű, q, w, x, y |
+  | 4      | 137        | 54            | dzs, j, ő, w, zs; none for dz, ly, ty, ű, q, x, y |
+  | 5      | 171        | 54            | í, ly, ó, ty, ú, ü, ű; none for dz, dzs, q, w, x, y |
+
+* Hungarian has (almost) no words starting with **dz, q, w, x, y**, so those
+  gaps are real. The game draws from all words of a length, so gaps never block play.
+* Words live in `public/js/words.js` (`BOOK` and `EXTRA`). `npm test` checks every
+  word and prints the table above.
 
 ## Technical design
 
