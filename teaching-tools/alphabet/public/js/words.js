@@ -9,7 +9,8 @@
  * EXTRA words are only used to fill gaps: for each word length and each
  * alphabet letter, if the book has fewer than 4 words starting with that
  * letter, EXTRA words of that letter are added until there are 4 (or EXTRA
- * runs out). Hungarian has (almost) no words starting with dz, q, w, x, y.
+ * runs out). The "same first letter" stages use book words first and then
+ * every EXTRA word of that letter. Hungarian has (almost) no words starting with dz, q, w, x, y.
  */
 (function (root) {
   'use strict';
@@ -128,7 +129,7 @@
     3: {
       a: ['apa', 'anya', 'arc', 'aki', 'ami'],
       'á': ['ásó', 'áru', 'árny', 'áll'],
-      b: ['bab', 'bor', 'bot', 'bal', 'báb'],
+      b: ['bab', 'bor', 'bot', 'bal', 'báb', 'bűn', 'bér', 'bús', 'bog', 'búb'],
       c: ['cél', 'cég', 'cet', 'cár'],
       cs: ['csók', 'csap', 'csúcs', 'csak', 'csel'],
       d: ['dal', 'dob', 'dió', 'díj'],
@@ -138,11 +139,11 @@
       f: ['fal', 'fej', 'fül', 'fog'],
       g: ['gép', 'gól', 'gát', 'gém'],
       gy: ['gyár', 'gyík', 'gyep', 'gyom'],
-      h: ['hal', 'ház', 'hét', 'hús', 'hegy', 'híd'],
+      h: ['hal', 'ház', 'hét', 'hús', 'hegy', 'híd', 'hab', 'hír', 'hit', 'hon'],
       i: ['ima', 'ide', 'iga', 'ing'],
       'í': ['íme', 'író'],
       j: ['jég', 'jel', 'jog', 'jön', 'juh', 'jegy'],
-      k: ['kép', 'kéz', 'kar', 'kés'],
+      k: ['kép', 'kéz', 'kar', 'kés', 'kád', 'kos', 'kék', 'köd', 'kín'],
       l: ['láb', 'lap', 'lép', 'lég'],
       ly: ['lyuk'],
       m: ['méz', 'mag', 'mák', 'mos'],
@@ -154,9 +155,9 @@
       'ő': ['őrs', 'ősi'],
       p: ['pad', 'pók', 'por', 'pár'],
       r: ['rák', 'rét', 'rés', 'rizs'],
-      s: ['sas', 'sün', 'sor', 'sír'],
+      s: ['sas', 'sün', 'sor', 'sír', 'sík', 'sok', 'sín', 'sem', 'sav'],
       sz: ['szem', 'szél', 'szív', 'szál', 'szép'],
-      t: ['tál', 'tej', 'tíz', 'tűz', 'tea', 'tél', 'tök'],
+      t: ['tál', 'tej', 'tíz', 'tűz', 'tea', 'tél', 'tök', 'tag', 'tus', 'tor'],
       ty: ['tyúk'],
       u: ['ujj', 'ufó'],
       'ú': ['úszó', 'úti'],
@@ -276,6 +277,25 @@
     return (cache[len] = groups);
   }
 
+  /**
+   * For the "same first letter" stages: every word of this length starting
+   * with `letter` - book words first, then all EXTRA words of that letter
+   * (not capped at MIN_PER_LETTER, since these stages need 11 words).
+   */
+  function sameLetter(len, letter) {
+    var seen = {}, out = [];
+    function add(w) {
+      var key = w.toLowerCase();
+      if (seen[key] || A.length(w) !== len || A.firstLetter(w) !== letter) return;
+      seen[key] = true;
+      out.push(w);
+    }
+    BOOK.forEach(add);
+    var bookCount = out.length;
+    (((EXTRA[len] || {})[letter]) || []).forEach(add);
+    return { words: out, bookCount: bookCount };
+  }
+
   /** Flat list of the words used for a given length. */
   function pool(len) {
     var g = byLetter(len), out = [];
@@ -285,7 +305,7 @@
     return out;
   }
 
-  var api = { BOOK: BOOK, EXTRA: EXTRA, MIN_PER_LETTER: MIN_PER_LETTER, byLetter: byLetter, pool: pool };
+  var api = { BOOK: BOOK, EXTRA: EXTRA, MIN_PER_LETTER: MIN_PER_LETTER, byLetter: byLetter, pool: pool, sameLetter: sameLetter };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HuWords = api;
 })(this);

@@ -11,6 +11,7 @@
   // ---------- state ----------
   function fresh() {
     return {
+      v: 2,
       stage: 0,
       stars: 0,
       finished: false,
@@ -24,7 +25,14 @@
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(STORE));
-      if (s && typeof s.stage === 'number') return s;
+      if (s && typeof s.stage === 'number') {
+        if (!s.v) {
+          // v1 had 20 stages (4 levels x 5). Keep the child's level and step.
+          s.stage = G.stageIndex(Math.floor(s.stage / 5), s.stage % 5);
+          s.v = 2;
+        }
+        return s;
+      }
     } catch (e) { /* ignore */ }
     return fresh();
   }
@@ -49,14 +57,20 @@
 
   function renderProgress() {
     var html = '';
+    var curLevel = G.stageInfo(state.stage).levelIndex;
     G.LEVELS.forEach(function (lvl, li) {
-      var cur = Math.floor(state.stage / G.COUNTS.length) === li && !state.finished;
+      var cur = curLevel === li && !state.finished;
       html += '<div class="lvl' + (cur ? ' current' : '') + '"><div class="name">' +
         lvl.level + '. szint · ' + lvl.wordLength + ' betűs</div><div class="dots">';
-      G.COUNTS.forEach(function (c, ci) {
-        var idx = li * G.COUNTS.length + ci;
+      G.STAGES.forEach(function (st, idx) {
+        if (st.levelIndex !== li) return;
         var cls = (idx < state.stage || state.finished) ? 'done' : (idx === state.stage ? 'now' : '');
-        html += '<span class="dot ' + cls + '" title="' + c + ' szó">' + c + '</span>';
+        if (st.sameFirst) cls += ' same';
+        var title = st.sameFirst
+          ? st.count + ' db ' + st.wordLength + ' betűs szó, azonos kezdőbetűvel'
+          : st.count + ' szó';
+        html += '<span class="dot ' + cls + '" title="' + title + '">' +
+          (st.sameFirst ? 'A' + st.count : st.count) + '</span>';
       });
       html += '</div></div>';
     });
@@ -66,10 +80,21 @@
 
   function renderTask() {
     var info = G.stageInfo(state.stage);
+    var step = ' (' + (info.stepInLevel + 1) + '/' + info.stepsPerLevel + ')';
+    if (info.sameFirst && !state.finished) {
+      // the round on screen may still be the previous, solved one
+      var r = state.round, first = r && !r.solved && r.words.length ? A.firstLetter(r.words[0]) : '';
+      $('title').textContent = info.level + '. szint – ráadás: ' + info.wordLength + ' betűs szavak';
+      $('subtitle').textContent = (first
+        ? 'Mind a ' + info.count + ' szó ' + first.toUpperCase() + ' betűvel kezdődik'
+        : info.count + ' szó, mind ugyanazzal a betűvel kezdődik') +
+        ' – figyeld a következő betűket!' + step;
+      return;
+    }
     $('title').textContent = info.level + '. szint – ' + info.wordLength + ' betűs szavak';
     $('subtitle').textContent = state.finished
       ? 'Minden szintet teljesítettél!'
-      : 'Tedd ' + info.count + ' szót betűrendbe! (' + (info.stepInLevel + 1) + '/' + info.stepsPerLevel + ')';
+      : 'Tedd ' + info.count + ' szót betűrendbe!' + step;
   }
 
   function cardHtml(word) {
@@ -221,7 +246,9 @@
         } else {
           state.stage = nxt.stage;
           var ni = G.stageInfo(state.stage);
-          setMessage(ni.level !== info.level
+          setMessage(ni.sameFirst
+            ? 'Hibátlan! Ráadás: ' + ni.count + ' db ' + ni.wordLength + ' betűs szó, mind ugyanazzal a betűvel kezdődik! 🎯'
+            : ni.level !== info.level
             ? 'Hibátlan! Jöhet a ' + ni.level + '. szint: ' + ni.wordLength + ' betűs szavak! 🎉'
             : 'Hibátlan! Jöhet ' + ni.count + ' szó! ⭐', 'good');
         }

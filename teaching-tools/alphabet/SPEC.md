@@ -43,12 +43,20 @@ are 2-letter words. This is how Hungarian children count letters.
 
 | Level | Words used     | Stages (words per round) | Mistakes marked? |
 |-------|----------------|--------------------------|------------------|
-| 1     | 2-letter words | 3 → 5 → 7 → 9 → 11       | yes              |
-| 2     | 3-letter words | 3 → 5 → 7 → 9 → 11       | yes              |
+| 1     | 2-letter words | 3 → 5 → 7 → 9 → 11 → **bonus: 11 three-letter words, same first letter** | yes |
+| 2     | 3-letter words | 3 → 5 → 7 → 9 → 11 → **bonus: 11 four-letter words, same first letter** | yes |
 | 3     | 4-letter words | 3 → 5 → 7 → 9 → 11       | yes              |
 | 4     | 5-letter words | 3 → 5 → 7 → 9 → 11       | **no**           |
 
-20 stages in total. The game starts at level 1 with 3 words.
+22 stages in total. The game starts at level 1 with 3 words.
+
+**Bonus stages ("ráadás"):** after 11 two-letter words, the child gets 11
+*three*-letter words that all start with the same letter (e.g. kép, kos, kor,
+kád, kék, kéz, kút, kín, köd, kar, kör), so in practice they again order by two
+letters. After 11 three-letter words come 11 *four*-letter words with one
+shared first letter. The letter changes from round to round. The screen
+says which letter they all start with, and the progress bar shows these
+stages as a purple "A11" dot.
 
 ## How a round works
 
@@ -104,6 +112,12 @@ are 2-letter words. This is how Hungarian children count letters.
 
 * Hungarian has (almost) no words starting with **dz, q, w, x, y**, so those
   gaps are real. The game draws from all words of a length, so gaps never block play.
+* **Bonus stages** need 11 words with one first letter. They use the book's
+  words for that letter first and extra words only to reach 11. Four-letter
+  bonus rounds: b, e and k come straight from the book (12, 11 and 16 words);
+  f, gy and p are topped up. Three-letter bonus rounds: no letter has 11 in
+  the book, so b, h, k, s and t are topped up with extra 3-letter words
+  (e.g. kád, kos, kék, köd, kín for k).
 * Words live in `public/js/words.js` (`BOOK` and `EXTRA`). `npm test` checks every
   word and prints the table above.
 
@@ -112,7 +126,8 @@ are 2-letter words. This is how Hungarian children count letters.
 * Static web app (HTML/CSS/vanilla JS, no build step, works offline once loaded).
   * `public/js/alphabet.js` – letters, splitting words into letters, comparator, "misplaced" detection.
   * `public/js/words.js` – word bank.
-  * `public/js/game.js` – levels, stages, round generation, checking, progression.
+  * `public/js/game.js` – levels, stages (incl. bonus stages), round generation, checking, progression.
+  * Saved progress from the older 20-stage version is migrated (same level and step).
   * `public/js/ui.js` – touch/mouse drag-and-drop, buttons, progress, saving.
 * Interface language: Hungarian.
 * Hosting on GCP: Cloud Run with the included `Dockerfile` (nginx, port 8080):
